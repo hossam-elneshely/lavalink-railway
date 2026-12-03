@@ -1,17 +1,19 @@
 server:
-  # Railway injects PORT into every service and its HTTP healthcheck dials that
-  # injected port, not the port a domain targets. So the app must honour $PORT.
   port: ${PORT:8080}
   address: 0.0.0.0
 
 lavalink:
-  # No `plugins:` block on purpose. Declaring a plugin here makes Lavalink fetch
-  # the jar from maven.lavalink.dev on every boot; the jar is baked into the
-  # image instead and every jar in plugins/ is loaded automatically.
+  plugins:
+    # youtube-plugin snapshot build (commit e41dd95, 13 Nov 2026)
+    # Includes the TV-client fix ("The page needs to be reloaded" in 1.18.2),
+    # the cipher fix (Sep 2026) and the visitor-data fix (Nov 2026).
+    # snapshot: true makes Lavalink download this exact commit build
+    # from maven.lavalink.dev on boot.
+    - dependency: "dev.lavalink.youtube:youtube-plugin:e41dd95f8bd134b51e75080fb28cc805fecb431a"
+      snapshot: true
   server:
     password: ${LAVALINK_SERVER_PASSWORD}
     sources:
-      # The youtube-plugin replaces the (dead) built-in YouTube source.
       youtube: false
       bandcamp: true
       soundcloud: true
@@ -46,19 +48,20 @@ lavalink:
 plugins:
   youtube:
     enabled: true
-    # Client order matters: the first client that can resolve a request wins.
-    # MUSIC/WEBEMBEDDED/ANDROID_VR keep working for search and playback when the
-    # plain WEB client is age- or bot-gated.
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    oauth:
+      enabled: true
     clients:
       - MUSIC
       - ANDROID_VR
       - WEB
       - WEBEMBEDDED
+      - TV
 
 metrics:
   prometheus:
-    # /metrics is the one route Lavalink leaves outside its Authorization check,
-    # which is what makes an HTTP healthcheck possible at all.
     enabled: true
     endpoint: /metrics
 
