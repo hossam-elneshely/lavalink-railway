@@ -68,3 +68,5 @@ docker build -t lavalink-rw .
 docker run --rm -p 8080:8080 -e LAVALINK_SERVER_PASSWORD=strongpw lavalink-rw
 curl -H "Authorization: strongpw" 'http://localhost:8080/v4/loadtracks?identifier=ytsearch%3Atest'
 ```
+Fixed youtube plugin
+
